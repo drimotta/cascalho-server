@@ -244,6 +244,37 @@ class FiscalStatementsTest < Hanami::Minitest::RequestTest
     assert_equal "other_dps", json.dig("error", "fields", "signed_xml", 0, "code")
   end
 
+  test "a statement not yet signed can be discarded, and its payment with it" do
+    statement = create_statement
+    delete_json "/api/fiscal_statements/#{statement["id"]}"
+    assert_equal 204, last_response.status, last_response.body
+    get_json "/api/fiscal_statements/#{statement["id"]}"
+    assert_equal 404, last_response.status
+    get_json "/api/payments"
+    assert_equal [], json["payments"]
+  end
+
+  test "discarding a statement linked to an invoice keeps the invoice's payment" do
+    post_json "/api/invoices", {identity_id: @identity["id"], payer_id: @payer["id"], due_on: "2026-12-10",
+                                currency: "USD", items: [{description: "Consulting", unit_price_cents: 550_000, quantity: 1}]}
+    invoice = json["invoice"]
+    statement = create_statement(invoice_id: invoice["id"])
+    delete_json "/api/fiscal_statements/#{statement["id"]}"
+    assert_equal 204, last_response.status
+    get_json "/api/payments"
+    assert_equal [["missing_nfse", invoice["id"]]], json["payments"].map { [_1["status"], _1.dig("invoice", "id")] }
+  end
+
+  test "a statement handed to the agent cannot be discarded" do
+    statement = create_statement
+    record(statement, status: "sent")
+    delete_json "/api/fiscal_statements/#{statement["id"]}"
+    assert_equal 409, last_response.status
+    assert_equal "not_discardable", json.dig("error", "code")
+    delete_json "/api/fiscal_statements/999999"
+    assert_equal 404, last_response.status
+  end
+
   test "lists and shows only the user's own statements" do
     statement = create_statement
     get_json "/api/fiscal_statements"

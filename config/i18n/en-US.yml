@@ -9,6 +9,7 @@ en-US:
     invalid: "Check the highlighted fields."
     outcome_pending: "The last NFS-e of this identity has an unknown outcome. Look it up before issuing another."
     already_settled: "This NFS-e is already settled."
+    not_discardable: "This NFS-e was already handed to the agent and cannot be discarded."
     fields:
       required: "Required."
       invalid_cnpj: "This CNPJ is not valid."

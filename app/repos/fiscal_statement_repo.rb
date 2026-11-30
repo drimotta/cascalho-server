@@ -26,6 +26,12 @@ module Cascalho
         fiscal_statements.where(user_id:, id: id.to_i).select(column).one&.public_send(column)
       end
 
+      # A statement nobody signed yet: gone, with nothing reusing it.
+      def delete(user_id, id)
+        fiscal_statements.where(reused_from_id: id.to_i).update(reused_from_id: nil)
+        fiscal_statements.where(user_id:, id: id.to_i).delete
+      end
+
       def transaction(&) = fiscal_statements.transaction(&)
 
       private

@@ -9,6 +9,7 @@ es-LA:
     invalid: "Revisa los campos marcados."
     outcome_pending: "La última NFS-e de esta identidad tiene un resultado desconocido. Consúltela antes de emitir otra."
     already_settled: "Esta NFS-e ya está concluida."
+    not_discardable: "Esta NFS-e ya fue entregada al agente y no se puede descartar."
     fields:
       required: "Obligatorio."
       invalid_cnpj: "Este CNPJ no es válido."

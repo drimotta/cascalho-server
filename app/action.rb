@@ -83,7 +83,7 @@ module Cascalho
     end
 
     # Failures that are about the state of a record, not the request.
-    CONFLICTS = %i[outcome_pending already_settled].freeze
+    CONFLICTS = %i[outcome_pending already_settled not_discardable].freeze
 
     def status_of(code) = CONFLICTS.include?(code) ? 409 : 422
 

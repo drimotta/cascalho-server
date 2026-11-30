@@ -26,6 +26,7 @@ module Cascalho
       get "/fiscal_statements", to: "fiscal_statements.index"
       post "/fiscal_statements", to: "fiscal_statements.create"
       get "/fiscal_statements/:id", to: "fiscal_statements.show"
+      delete "/fiscal_statements/:id", to: "fiscal_statements.destroy"
       post "/fiscal_statements/:id/outcome", to: "fiscal_statements.outcome"
       get "/fiscal_statements/:id/danfse", to: "fiscal_statements.danfse"
       get "/fiscal_statements/:id/nfse", to: "fiscal_statements.nfse"
