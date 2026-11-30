@@ -1,0 +1,23 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# Installed once by hand per environment, as
+# /etc/systemd/system/cascalho-staging.service (or -production), with the
+# paths and user below changed to match. DEPLOY_RESTART restarts it.
+[Unit]
+Description=Cascalho (staging)
+After=network.target
+
+[Service]
+User=cascalho-staging
+WorkingDirectory=/srv/cascalho-staging/current
+EnvironmentFile=/srv/cascalho-staging/shared/.env
+Environment=PUMA_SOCKET=/run/cascalho-staging/puma.sock
+RuntimeDirectory=cascalho-staging
+ExecStart=/home/cascalho-staging/.rubies/current/bin/bundle exec puma -C config/puma.rb
+Restart=on-failure
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/srv/cascalho-staging/shared /run/cascalho-staging
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

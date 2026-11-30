@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 es-LA:
   errors:
     invalid_credentials: "Correo o contraseña no válidos."

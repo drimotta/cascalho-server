@@ -1,0 +1,63 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: AGPL-3.0-only
+#
+# Runs on the server, from bin/deploy.
+#
+#   install-release TARBALL     install, check, back up, migrate, switch
+#   install-release --rollback  switch back to the previous release
+#
+# DEPLOY_DIR holds releases/<time>, current (a symlink to one of them) and
+# shared/ (.env and the database, kept across releases). RESTART is the
+# command that restarts the app, run after a switch.
+set -euo pipefail
+dir=${DEPLOY_DIR:?DEPLOY_DIR is not set}
+restart=${RESTART:-}
+
+switch() {
+  ln -sfn "$1" "$dir/current"
+  if [ -n "$restart" ]; then eval "$restart"; fi
+  echo "current: $(basename "$1")"
+}
+
+if [ "${1:-}" = --rollback ]; then
+  current=$(cd "$dir/current" && pwd -P)
+  previous=$(ls -1d "$dir"/releases/* | sort | awk -v cur="$current" '$0 == cur { print prev; exit } { prev = $0 }')
+  [ -n "$previous" ] || { echo "install-release: no release before $(basename "$current")" >&2; exit 1; }
+  switch "$previous"
+  exit
+fi
+
+tarball=${1:?usage: install-release TARBALL | install-release --rollback}
+ts=$(date -u +%Y%m%d%H%M%S)
+release=$dir/releases/$ts
+mkdir -p "$release"
+fail() {
+  echo "install-release: $*" >&2
+  rm -rf "$release"
+  exit 1
+}
+tar -xzf "$tarball" -C "$release" || fail "cannot unpack $tarball"
+ln -s "$dir/shared/.env" "$release/.env"
+cd "$release"
+
+set -a
+. ./.env
+set +a
+bundle config set --local without "development test cli" >/dev/null
+bundle install --quiet || fail "bundle install failed"
+
+# Before anything changes: the release must load libnfse and run invoice-cli.
+bundle exec ruby -e 'require "hanami/prepare"; Hanami.app["nfse"].version' >/dev/null ||
+  fail "this release cannot load vendor/libnfse.so"
+vendor/invoice -languages >/dev/null || fail "this release cannot run vendor/invoice"
+
+database=${DATABASE_URL#sqlite://}
+if [ -f "$database" ]; then
+  mkdir -p "$dir/shared/backups"
+  sqlite3 "$database" ".backup '$dir/shared/backups/$ts.sqlite'" || fail "cannot back the database up"
+fi
+bundle exec hanami db migrate || fail "migrations failed; the backup is shared/backups/$ts.sqlite"
+
+switch "$release"
+# Keeps the last five releases.
+ls -1d "$dir"/releases/* | sort | head -n -5 | while read -r old; do rm -rf "$old"; done

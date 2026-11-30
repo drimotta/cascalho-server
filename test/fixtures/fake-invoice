@@ -1,4 +1,5 @@
 #!/bin/sh
+# SPDX-License-Identifier: AGPL-3.0-only
 # Stands in for invoice-cli: answers with a "PDF" holding the params it got,
 # or with invoice-cli's JSON error when the params ask for one.
 params=$(cat)

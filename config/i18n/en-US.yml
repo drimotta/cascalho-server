@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 en-US:
   errors:
     invalid_credentials: "Invalid email or password."

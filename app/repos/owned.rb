@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 # auto_register: false
 # frozen_string_literal: true
 

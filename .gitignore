@@ -2,3 +2,7 @@
 log/*
 db/*.sqlite
 .test_results/
+/dist
+/vendor
+config/deploy/*.env
+!config/deploy/example.env

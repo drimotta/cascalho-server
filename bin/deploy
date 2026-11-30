@@ -1,0 +1,76 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: AGPL-3.0-only
+#
+#   bin/deploy staging|production             build, copy and install a release
+#   bin/deploy staging|production --rollback  switch back to the previous one
+#   bin/deploy --build                        only build; prints the tarball
+#
+# The release is the committed app, libnfse built without the token for
+# Debian 12 (glibc 2.36), invoice-cli for linux-amd64 and the web app's
+# dist. config/deploy/<env>.env says where it goes (see the .example).
+# LIBNFSE_SO, INVOICE_BIN and WEB_DIST take already built files instead.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+root=$PWD
+
+build() {
+  local sha dist tarball libnfse invoice web
+  sha=$(git rev-parse --short=12 HEAD)
+  [ -z "$(git status --porcelain)" ] || echo "deploy: uncommitted changes are left out" >&2
+  stage=$(mktemp -d)
+  trap 'rm -rf "$stage"' EXIT
+  git archive HEAD | tar -x -C "$stage"
+  # The development .env files stay behind: a release reads shared/.env.
+  rm -rf "$stage/test" "$stage"/.env "$stage"/.env.* "$stage/Guardfile" "$stage/Procfile.dev"
+
+  mkdir -p "$stage/vendor"
+  libnfse=${LIBNFSE_SO:-}
+  if [ -z "$libnfse" ]; then
+    (cd ../libnfse && cargo zigbuild -p nfse-ffi --no-default-features --release \
+      --target x86_64-unknown-linux-gnu.2.36 --target-dir target/server) >&2
+    libnfse=../libnfse/target/server/x86_64-unknown-linux-gnu/release/libnfse.so
+  fi
+  cp "$libnfse" "$stage/vendor/libnfse.so"
+  invoice=${INVOICE_BIN:-}
+  if [ -z "$invoice" ]; then
+    make -C ../invoice-cli linux >&2
+    invoice=../invoice-cli/dist/linux-amd64/invoice
+  fi
+  cp "$invoice" "$stage/vendor/invoice"
+  web=${WEB_DIST:-../cascalho-web/dist}
+  if [ -d "$web" ]; then
+    cp -R "$web" "$stage/public"
+  else
+    echo "deploy: no web app at $web" >&2
+  fi
+  echo "$sha" >"$stage/REVISION"
+
+  dist=${DIST:-$root/dist}
+  mkdir -p "$dist"
+  tarball="$dist/cascalho-$sha.tar.gz"
+  (cd "$stage" && tar -czf "$tarball" $(ls -A))
+  echo "$tarball"
+}
+
+if [ "${1:-}" = --build ]; then
+  build
+  exit
+fi
+
+environment=${1:?usage: bin/deploy staging|production [--rollback] | bin/deploy --build}
+config=config/deploy/$environment.env
+[ -f "$config" ] || { echo "deploy: no $config (see config/deploy/example.env)" >&2; exit 1; }
+# DEPLOY_HOST (an ssh destination), DEPLOY_DIR and DEPLOY_RESTART.
+. "$config"
+remote_env="DEPLOY_DIR='$DEPLOY_DIR' RESTART='$DEPLOY_RESTART'"
+
+if [ "${2:-}" = --rollback ]; then
+  ssh "$DEPLOY_HOST" "$remote_env '$DEPLOY_DIR/incoming/install-release' --rollback"
+  exit
+fi
+
+[ -z "$(git status --porcelain)" ] || { echo "deploy: commit first; only committed code is deployed" >&2; exit 1; }
+tarball=$(build)
+ssh "$DEPLOY_HOST" "mkdir -p '$DEPLOY_DIR/incoming'"
+scp -q "$tarball" bin/install-release "$DEPLOY_HOST:$DEPLOY_DIR/incoming/"
+ssh "$DEPLOY_HOST" "$remote_env '$DEPLOY_DIR/incoming/install-release' '$DEPLOY_DIR/incoming/$(basename "$tarball")'"

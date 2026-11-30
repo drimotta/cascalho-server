@@ -1,9 +1,16 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 # frozen_string_literal: true
 
 #
 # Environment and port
 #
-port ENV.fetch("HANAMI_PORT", 2300)
+# A release listens on a Unix socket behind nginx (PUMA_SOCKET, set in the
+# systemd unit); development listens on a port.
+if ENV["PUMA_SOCKET"]
+  bind "unix://#{ENV["PUMA_SOCKET"]}"
+else
+  port ENV.fetch("HANAMI_PORT", 2300)
+end
 environment ENV.fetch("HANAMI_ENV", "development")
 
 #
