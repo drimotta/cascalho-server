@@ -6,3 +6,7 @@ db/*.sqlite
 /vendor
 config/deploy/*.env
 !config/deploy/example.env
+
+# Dumped by every migrate; it differs by sqlite version, and the migrations
+# are the source of truth.
+config/db/structure.sql
