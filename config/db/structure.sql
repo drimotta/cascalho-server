@@ -86,8 +86,42 @@ CREATE TABLE `payments`(
   `updated_at` timestamp NOT NULL
 );
 CREATE INDEX `payments_user_id_index` ON `payments`(`user_id`);
+CREATE TABLE `fiscal_statements`(
+  `id` integer NOT NULL PRIMARY KEY AUTOINCREMENT,
+  `user_id` integer NOT NULL REFERENCES `users` ON DELETE CASCADE,
+  `identity_id` integer NOT NULL REFERENCES `identities`,
+  `payer_id` integer NOT NULL REFERENCES `payers`,
+  `reused_from_id` integer REFERENCES `fiscal_statements`,
+  `environment` varchar(255) NOT NULL,
+  `serie` varchar(255) NOT NULL,
+  `n_dps` varchar(255) NOT NULL,
+  `dps_id` varchar(255) NOT NULL UNIQUE,
+  `status` varchar(255) NOT NULL,
+  `competence` date NOT NULL,
+  `amount` varchar(255) NOT NULL,
+  `description` text,
+  `content` text NOT NULL,
+  `unsigned_xml` text NOT NULL,
+  `signed_xml` text,
+  `chave_acesso` varchar(255),
+  `nfse_number` integer,
+  `nfse_xml` text,
+  `danfse_pdf` blob,
+  `messages` text,
+  `created_at` timestamp NOT NULL,
+  `updated_at` timestamp NOT NULL
+);
+CREATE UNIQUE INDEX `fiscal_statements_identity_id_serie_n_dps_index` ON `fiscal_statements`(
+  `identity_id`,
+  `serie`,
+  `n_dps`
+);
+CREATE INDEX `fiscal_statements_user_id_index` ON `fiscal_statements`(
+  `user_id`
+);
 INSERT INTO schema_migrations (filename) VALUES
 ('20261130000001_create_users.rb'),
 ('20261130000002_create_identities.rb'),
 ('20261130000003_create_payers.rb'),
-('20261130000004_create_invoices_and_payments.rb');
+('20261130000004_create_invoices_and_payments.rb'),
+('20261130000005_create_fiscal_statements.rb');

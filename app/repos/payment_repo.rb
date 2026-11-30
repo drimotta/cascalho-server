@@ -7,6 +7,12 @@ module Cascalho
 
       def for_invoice(user_id, invoice_id) = payments.where(user_id:, invoice_id:).one&.to_h
 
+      # Takes a statement out of its payment, and drops a payment left empty.
+      def detach_statement(fiscal_statement_id)
+        payments.where(fiscal_statement_id:).update(fiscal_statement_id: nil, updated_at: Time.now)
+        payments.where(fiscal_statement_id: nil, invoice_id: nil).delete
+      end
+
       private
 
       def table = payments

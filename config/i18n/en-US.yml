@@ -6,6 +6,8 @@ en-US:
     unsupported_media_type: "Send the data as JSON."
     not_found: "Not found."
     invalid: "Check the highlighted fields."
+    outcome_pending: "The last NFS-e of this identity has an unknown outcome. Look it up before issuing another."
+    already_settled: "This NFS-e is already settled."
     fields:
       required: "Required."
       invalid_cnpj: "This CNPJ is not valid."
@@ -21,3 +23,9 @@ en-US:
       positive: "Must be more than zero."
       invalid_discount: "The discount goes from zero to the item's amount."
       invoice: "%{detail}"
+      dps: "%{detail}"
+      invalid_amount: "Use an amount above zero, with up to 2 decimal places."
+      taken: "This invoice already has an NFS-e."
+      other_payment: "This invoice is for another identity or payer."
+      other_dps: "This document is not for this DPS."
+      other_key: "The access key does not match the NFS-e."

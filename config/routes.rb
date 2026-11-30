@@ -21,6 +21,14 @@ module Cascalho
       get "/invoices/:id", to: "invoices.show"
       get "/invoices/:id/pdf", to: "invoices.pdf"
 
+      get "/dps_schema", to: "dps_schema.show"
+      get "/fiscal_statements", to: "fiscal_statements.index"
+      post "/fiscal_statements", to: "fiscal_statements.create"
+      get "/fiscal_statements/:id", to: "fiscal_statements.show"
+      post "/fiscal_statements/:id/outcome", to: "fiscal_statements.outcome"
+      get "/fiscal_statements/:id/danfse", to: "fiscal_statements.danfse"
+      get "/fiscal_statements/:id/nfse", to: "fiscal_statements.nfse"
+
       get "/payments", to: "payments.index"
     end
   end

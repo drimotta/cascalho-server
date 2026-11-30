@@ -1,0 +1,36 @@
+# frozen_string_literal: true
+
+module Cascalho
+  module Repos
+    class FiscalStatementRepo < Cascalho::DB::Repo
+      include Owned
+
+      # Outcomes not known yet: a new DPS waits until they are settled.
+      PENDING = %w[sent unknown].freeze
+      SETTLED = %w[authorized rejected].freeze
+
+      # Every column but the documents, which are read one at a time.
+      COLUMNS = %i[id user_id identity_id payer_id reused_from_id environment serie n_dps dps_id status
+        competence amount description chave_acesso nfse_number messages created_at updated_at].freeze
+
+      def pending(identity_id) = table.where(identity_id:, status: PENDING).order(:id).one&.to_h
+
+      def with_documents(user_id, id)
+        row = fiscal_statements.select(*COLUMNS, :content, :unsigned_xml, :signed_xml, :nfse_xml)
+          .where(user_id:, id: id.to_i).one
+        row && decode(row)
+      end
+
+      def document(user_id, id, column)
+        fiscal_statements.where(user_id:, id: id.to_i).select(column).one&.public_send(column)
+      end
+
+      def transaction(&) = fiscal_statements.transaction(&)
+
+      private
+
+      def table = fiscal_statements.select(*COLUMNS)
+      def json_columns = %i[content messages]
+    end
+  end
+end

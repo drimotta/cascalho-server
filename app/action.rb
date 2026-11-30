@@ -76,10 +76,15 @@ module Cascalho
       in Success(value) then value
       in Failure(:not_found) then fail_with(request, response, 404, :not_found)
       in Failure(:invalid, fields) then invalid(request, response, fields)
-      in Failure(code, Hash => details) then fail_with(request, response, 422, code, **details)
-      in Failure(code) then fail_with(request, response, 422, code)
+      in Failure(code, Hash => details) then fail_with(request, response, status_of(code), code, **details)
+      in Failure(code) then fail_with(request, response, status_of(code), code)
       end
     end
+
+    # Failures that are about the state of a record, not the request.
+    CONFLICTS = %i[outcome_pending already_settled].freeze
+
+    def status_of(code) = CONFLICTS.include?(code) ? 409 : 422
 
     def not_found(request, response) = fail_with(request, response, 404, :not_found)
 
@@ -89,6 +94,14 @@ module Cascalho
     end
 
     def payer_json(payer) = public_fields(payer).merge(address_lines: Taker.address_lines(payer))
+
+    # A statement as JSON; with nfse, also the summary read from its DPS.
+    def statement_json(statement, nfse: nil)
+      json = public_fields(statement.except(:content, :unsigned_xml, :nfse_xml, :signed_xml, :danfse_pdf))
+      json[:xml] = statement[:xml] || statement[:unsigned_xml] if statement[:xml] || statement[:unsigned_xml]
+      json[:summary] = statement[:summary] || (nfse && json[:xml] && nfse.dps_summary(json[:xml]))
+      json.compact
+    end
 
     def render(response, body, status: 200)
       response.format = :json

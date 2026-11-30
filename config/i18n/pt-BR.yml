@@ -6,6 +6,8 @@ pt-BR:
     unsupported_media_type: "Envie os dados como JSON."
     not_found: "Não encontrado."
     invalid: "Confira os campos destacados."
+    outcome_pending: "A última NFS-e desta identidade tem resultado desconhecido. Consulte-a antes de emitir outra."
+    already_settled: "Esta NFS-e já foi concluída."
     fields:
       required: "Obrigatório."
       invalid_cnpj: "Este CNPJ não é válido."
@@ -21,3 +23,9 @@ pt-BR:
       positive: "Precisa ser maior que zero."
       invalid_discount: "O desconto vai de zero até o valor do item."
       invoice: "%{detail}"
+      dps: "%{detail}"
+      invalid_amount: "Use um valor maior que zero, com até 2 casas decimais."
+      taken: "Esta fatura já tem uma NFS-e."
+      other_payment: "Esta fatura é de outra identidade ou tomador."
+      other_dps: "Este documento não é desta DPS."
+      other_key: "A chave de acesso não confere com a NFS-e."
