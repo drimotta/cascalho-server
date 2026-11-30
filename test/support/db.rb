@@ -1,6 +1,5 @@
 # frozen_string_literal: true
 
-require_relative "features"
 require_relative "db/cleaning"
 
 module TestSupport
@@ -8,11 +7,10 @@ module TestSupport
     def self.included(mod)
       mod.include DB::Cleaning
     end
-
-    # Add helper methods to be used by DB tests here.
   end
 end
 
-class FeatureTest
+# Every test runs in a transaction that is rolled back afterwards.
+class Hanami::Minitest::Test
   include TestSupport::DB
 end

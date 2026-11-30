@@ -43,3 +43,4 @@ end
 
 gem "bcrypt", "~> 3.1"
 gem "ffi", "~> 1.17"
+gem "rexml", "~> 3.4"

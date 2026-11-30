@@ -1,0 +1,36 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# Server administration. There is no sign-up: users are created here.
+#
+#   bin/cascalho user create EMAIL   (the password is read from stdin, or
+#                                     asked for on a terminal)
+
+require "bundler/setup"
+require "io/console"
+require "hanami/prepare"
+
+USAGE = "usage: bin/cascalho user create EMAIL"
+
+def password
+  return $stdin.gets.to_s.chomp unless $stdin.tty?
+
+  first = $stdin.getpass("Password: ")
+  abort "the passwords differ" unless first == $stdin.getpass("Again: ")
+  first
+end
+
+case ARGV
+in ["user", "create", email]
+  Hanami.app.boot
+  result = Hanami.app["operations.users.create"].call(email:, password:)
+  case result
+  in Dry::Monads::Success(user) then puts "created #{user.email}"
+  in Dry::Monads::Failure(:password_too_short)
+    abort "the password needs #{Cascalho::Operations::Users::Create::MIN_PASSWORD} characters or more"
+  in Dry::Monads::Failure(:invalid_email) then abort "#{email} is not an email address"
+  in Dry::Monads::Failure(:email_taken) then abort "#{email} already has a user"
+  end
+else
+  abort USAGE
+end

@@ -1,0 +1,14 @@
+es-LA:
+  errors:
+    invalid_credentials: "Correo o contraseña no válidos."
+    too_many_attempts: "Demasiados intentos. Vuelve a intentarlo en unos minutos."
+    unauthenticated: "Inicia sesión para continuar."
+    unsupported_media_type: "Envía los datos como JSON."
+    not_found: "No encontrado."
+    invalid: "Revisa los campos marcados."
+    fields:
+      required: "Obligatorio."
+      invalid_cnpj: "Este CNPJ no es válido."
+      invalid_municipality: "Usa el código IBGE del municipio, de 7 dígitos."
+      invalid_option: "Elige una de las opciones."
+      invalid_svg: "El logo debe ser un archivo SVG."

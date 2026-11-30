@@ -1,0 +1,14 @@
+pt-BR:
+  errors:
+    invalid_credentials: "E-mail ou senha inválidos."
+    too_many_attempts: "Muitas tentativas. Tente de novo em alguns minutos."
+    unauthenticated: "Entre para continuar."
+    unsupported_media_type: "Envie os dados como JSON."
+    not_found: "Não encontrado."
+    invalid: "Confira os campos destacados."
+    fields:
+      required: "Obrigatório."
+      invalid_cnpj: "Este CNPJ não é válido."
+      invalid_municipality: "Use o código IBGE do município, com 7 dígitos."
+      invalid_option: "Escolha uma das opções."
+      invalid_svg: "O logo precisa ser um arquivo SVG."
