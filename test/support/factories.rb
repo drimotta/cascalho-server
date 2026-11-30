@@ -25,3 +25,22 @@ end
 class Hanami::Minitest::Test
   include Factories
 end
+
+module Factories
+  def foreign_payer_attributes(**overrides)
+    {
+      name: "Example Corp", document_kind: "none", no_nif_reason: "2",
+      country: "US", postal_code: "78701", city: "Austin", state_region: "Texas",
+      street: "Main St", number: "100", complement: "Suite 200", district: "Downtown",
+      email: "ap@example.com", language: "en-US"
+    }.merge(overrides)
+  end
+
+  def brazilian_payer_attributes(**overrides)
+    {
+      name: "Cliente Nacional Ltda", document_kind: "cnpj", document: "11.222.333/0001-81",
+      country: "BR", municipality_code: "3550308", postal_code: "01310-100",
+      street: "Av. Paulista", number: "1000", district: "Bela Vista", language: "pt-BR"
+    }.merge(overrides)
+  end
+end

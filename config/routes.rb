@@ -11,6 +11,11 @@ module Cascalho
       post "/identities", to: "identities.create"
       get "/identities/:id", to: "identities.show"
       patch "/identities/:id", to: "identities.update"
+
+      get "/payers", to: "payers.index"
+      post "/payers", to: "payers.create"
+      get "/payers/:id", to: "payers.show"
+      patch "/payers/:id", to: "payers.update"
     end
   end
 end

@@ -12,3 +12,6 @@ en-US:
       invalid_municipality: "Use the municipality's 7-digit IBGE code."
       invalid_option: "Pick one of the options."
       invalid_svg: "The logo must be an SVG file."
+      invalid_cpf: "This CPF is not valid."
+      invalid_cep: "A CEP has 8 digits."
+      invalid_country: "Use the 2-letter country code (ISO 3166)."

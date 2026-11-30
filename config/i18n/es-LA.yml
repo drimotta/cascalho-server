@@ -12,3 +12,6 @@ es-LA:
       invalid_municipality: "Usa el código IBGE del municipio, de 7 dígitos."
       invalid_option: "Elige una de las opciones."
       invalid_svg: "El logo debe ser un archivo SVG."
+      invalid_cpf: "Este CPF no es válido."
+      invalid_cep: "El CEP tiene 8 dígitos."
+      invalid_country: "Usa el código de país de 2 letras (ISO 3166)."

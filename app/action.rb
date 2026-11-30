@@ -88,6 +88,8 @@ module Cascalho
       record.except(:user_id).transform_values { _1.respond_to?(:iso8601) ? _1.iso8601 : _1 }
     end
 
+    def payer_json(payer) = public_fields(payer).merge(address_lines: Taker.address_lines(payer))
+
     def render(response, body, status: 200)
       response.format = :json
       response.status = status
