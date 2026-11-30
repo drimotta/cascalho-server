@@ -38,17 +38,19 @@ build() {
   fi
   cp "$invoice" "$stage/vendor/invoice"
   web=${WEB_DIST:-../cascalho-web/dist}
-  if [ -d "$web" ]; then
-    cp -R "$web" "$stage/public"
-  else
-    echo "deploy: no web app at $web" >&2
-  fi
+  [ -f "$web/index.html" ] || {
+    echo "deploy: no web app at $web; build it first: make -C ../cascalho-web install build" >&2
+    exit 1
+  }
+  cp -R "$web" "$stage/public"
   echo "$sha" >"$stage/REVISION"
 
   dist=${DIST:-$root/dist}
   mkdir -p "$dist"
   tarball="$dist/cascalho-$sha.tar.gz"
-  (cd "$stage" && tar -czf "$tarball" $(ls -A))
+  # macOS tar would add AppleDouble ._ files and xattrs that GNU tar on the
+  # server warns about; COPYFILE_DISABLE and --no-xattrs leave them out.
+  (cd "$stage" && COPYFILE_DISABLE=1 tar --no-xattrs -czf "$tarball" $(ls -A))
   echo "$tarball"
 }
 

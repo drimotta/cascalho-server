@@ -57,6 +57,13 @@ class DeployTest < Hanami::Minitest::Test
     refute_includes files, ".env"
   end
 
+  test "the build stops when the web app is not built" do
+    env = build_env.merge("WEB_DIST" => File.join(@tmp, "no-web"))
+    _, err, status = Bundler.with_unbundled_env { Open3.capture3(env, "bin/deploy", "--build", chdir: ROOT) }
+    refute status.success?
+    assert_match(%r{make -C ../cascalho-web install build}, err)
+  end
+
   def deploy_dir
     @deploy_dir ||= File.join(@tmp, "srv").tap do |dir|
       FileUtils.mkdir_p(File.join(dir, "shared/db"))
@@ -68,10 +75,20 @@ class DeployTest < Hanami::Minitest::Test
     end
   end
 
-  def install(*args)
+  def install(*args, env: {})
     env = {"DEPLOY_DIR" => deploy_dir, "RESTART" => "touch #{deploy_dir}/restarted",
-           "HANAMI_ENV" => nil, "DATABASE_URL" => nil, "SESSION_SECRET" => nil, "INVOICE_CLI" => nil}
+           "HANAMI_ENV" => nil, "DATABASE_URL" => nil, "SESSION_SECRET" => nil, "INVOICE_CLI" => nil}.merge(env)
     Bundler.with_unbundled_env { Open3.capture3(env, File.join(ROOT, "bin/install-release"), *args, chdir: @tmp) }
+  end
+
+  # Over a non-interactive ssh the PATH is bare: install-release finds
+  # Ruby in ~/.rubies/current, where the server's Ruby is installed.
+  test "finds Ruby in ~/.rubies/current when the PATH has none" do
+    home = File.join(@tmp, "home")
+    FileUtils.mkdir_p(File.join(home, ".rubies"))
+    File.symlink(File.dirname(File.dirname(RbConfig.ruby)), File.join(home, ".rubies/current"))
+    _, err, status = install(build, env: {"HOME" => home, "PATH" => "/usr/bin:/bin"})
+    assert status.success?, err
   end
 
   def current = File.realpath(File.join(deploy_dir, "current"))

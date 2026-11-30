@@ -28,6 +28,10 @@ if [ "${1:-}" = --rollback ]; then
 fi
 
 tarball=${1:?usage: install-release TARBALL | install-release --rollback}
+# Over a non-interactive ssh the profile is not read: the server's Ruby is
+# in ~/.rubies/current (as in the systemd unit).
+if [ -d "$HOME/.rubies/current/bin" ]; then PATH="$HOME/.rubies/current/bin:$PATH"; fi
+command -v bundle >/dev/null || { echo "install-release: no bundle on PATH or in ~/.rubies/current/bin" >&2; exit 1; }
 ts=$(date -u +%Y%m%d%H%M%S)
 release=$dir/releases/$ts
 mkdir -p "$release"
@@ -36,6 +40,8 @@ fail() {
   rm -rf "$release"
   exit 1
 }
+# Any other failure before the switch also leaves no half-made release.
+trap 'status=$?; [ $status -eq 0 ] || [ "$(readlink "$dir/current")" = "$release" ] || rm -rf "$release"' EXIT
 tar -xzf "$tarball" -C "$release" || fail "cannot unpack $tarball"
 ln -s "$dir/shared/.env" "$release/.env"
 cd "$release"
