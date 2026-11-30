@@ -81,6 +81,15 @@ class DeployTest < Hanami::Minitest::Test
     Bundler.with_unbundled_env { Open3.capture3(env, File.join(ROOT, "bin/install-release"), *args, chdir: @tmp) }
   end
 
+  test "says so when shared/.env is missing, and leaves no release behind" do
+    tarball = build
+    File.delete(File.join(deploy_dir, "shared/.env"))
+    _, err, status = install(tarball)
+    refute status.success?
+    assert_match(%r{shared/\.env}, err)
+    assert_empty Dir[File.join(deploy_dir, "releases/*")]
+  end
+
   # Over a non-interactive ssh the PATH is bare: install-release finds
   # Ruby in ~/.rubies/current, where the server's Ruby is installed.
   test "finds Ruby in ~/.rubies/current when the PATH has none" do

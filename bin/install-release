@@ -32,6 +32,10 @@ tarball=${1:?usage: install-release TARBALL | install-release --rollback}
 # in ~/.rubies/current (as in the systemd unit).
 if [ -d "$HOME/.rubies/current/bin" ]; then PATH="$HOME/.rubies/current/bin:$PATH"; fi
 command -v bundle >/dev/null || { echo "install-release: no bundle on PATH or in ~/.rubies/current/bin" >&2; exit 1; }
+[ -f "$dir/shared/.env" ] || {
+  echo "install-release: $dir/shared/.env is missing (HANAMI_ENV, DATABASE_URL, SESSION_SECRET, NFSE_ENVIRONMENT)" >&2
+  exit 1
+}
 ts=$(date -u +%Y%m%d%H%M%S)
 release=$dir/releases/$ts
 mkdir -p "$release"
