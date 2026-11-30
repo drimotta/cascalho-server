@@ -11,6 +11,7 @@ User=cascalho-staging
 WorkingDirectory=/srv/cascalho-staging/current
 EnvironmentFile=/srv/cascalho-staging/shared/.env
 Environment=PUMA_SOCKET=/run/cascalho-staging/puma.sock
+Environment=PATH=/home/cascalho-staging/.rubies/current/bin:/usr/local/bin:/usr/bin:/bin
 RuntimeDirectory=cascalho-staging
 ExecStart=/home/cascalho-staging/.rubies/current/bin/bundle exec puma -C config/puma.rb
 Restart=on-failure
