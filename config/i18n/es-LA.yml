@@ -29,3 +29,5 @@ es-LA:
       other_payment: "Esta factura es de otra identidad o pagador."
       other_dps: "Este documento no es de esta DPS."
       other_key: "La clave de acceso no coincide con la NFS-e."
+      not_halves: "Elija un pago solo con la otra mitad."
+      other_parties: "Este pago es de otra identidad o pagador."

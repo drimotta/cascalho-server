@@ -29,3 +29,5 @@ en-US:
       other_payment: "This invoice is for another identity or payer."
       other_dps: "This document is not for this DPS."
       other_key: "The access key does not match the NFS-e."
+      not_halves: "Pick a payment with only the other half."
+      other_parties: "This payment is for another identity or payer."

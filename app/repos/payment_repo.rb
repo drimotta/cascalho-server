@@ -13,6 +13,10 @@ module Cascalho
         payments.where(fiscal_statement_id: nil, invoice_id: nil).delete
       end
 
+      def delete(user_id, id) = payments.where(user_id:, id: id.to_i).delete
+
+      def transaction(&) = payments.transaction(&)
+
       private
 
       def table = payments

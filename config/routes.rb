@@ -30,6 +30,11 @@ module Cascalho
       get "/fiscal_statements/:id/nfse", to: "fiscal_statements.nfse"
 
       get "/payments", to: "payments.index"
+      get "/payments/:id", to: "payments.show"
+      post "/payments/:id/combine", to: "payments.combine"
+
+      # Anything else under /api is a JSON 404.
+      %i[get post put patch delete].each { public_send(_1, "/*path", to: "not_found") }
     end
   end
 end
