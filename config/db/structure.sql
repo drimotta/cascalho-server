@@ -53,7 +53,41 @@ CREATE TABLE `payers`(
   `updated_at` timestamp NOT NULL
 );
 CREATE INDEX `payers_user_id_index` ON `payers`(`user_id`);
+CREATE TABLE `invoices`(
+  `id` integer NOT NULL PRIMARY KEY AUTOINCREMENT,
+  `user_id` integer NOT NULL REFERENCES `users` ON DELETE CASCADE,
+  `identity_id` integer NOT NULL REFERENCES `identities`,
+  `payer_id` integer NOT NULL REFERENCES `payers`,
+  `number` integer NOT NULL,
+  `issued_on` date NOT NULL,
+  `due_on` date NOT NULL,
+  `currency` varchar(255) NOT NULL,
+  `language` varchar(255) NOT NULL,
+  `items` text NOT NULL,
+  `notes` text,
+  `total_cents` integer NOT NULL,
+  `pdf` blob NOT NULL,
+  `created_at` timestamp NOT NULL,
+  `updated_at` timestamp NOT NULL
+);
+CREATE UNIQUE INDEX `invoices_identity_id_number_index` ON `invoices`(
+  `identity_id`,
+  `number`
+);
+CREATE INDEX `invoices_user_id_index` ON `invoices`(`user_id`);
+CREATE TABLE `payments`(
+  `id` integer NOT NULL PRIMARY KEY AUTOINCREMENT,
+  `user_id` integer NOT NULL REFERENCES `users` ON DELETE CASCADE,
+  `identity_id` integer NOT NULL REFERENCES `identities`,
+  `payer_id` integer REFERENCES `payers`,
+  `invoice_id` integer UNIQUE REFERENCES `invoices`,
+  `fiscal_statement_id` integer UNIQUE,
+  `created_at` timestamp NOT NULL,
+  `updated_at` timestamp NOT NULL
+);
+CREATE INDEX `payments_user_id_index` ON `payments`(`user_id`);
 INSERT INTO schema_migrations (filename) VALUES
 ('20261130000001_create_users.rb'),
 ('20261130000002_create_identities.rb'),
-('20261130000003_create_payers.rb');
+('20261130000003_create_payers.rb'),
+('20261130000004_create_invoices_and_payments.rb');

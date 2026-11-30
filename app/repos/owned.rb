@@ -19,7 +19,8 @@ module Cascalho
 
       def create(user_id, attributes)
         now = Time.now
-        decode(table.changeset(:create, encode(attributes).merge(user_id:, created_at: now, updated_at: now)).commit)
+        row = table.changeset(:create, encode(attributes).merge(user_id:, created_at: now, updated_at: now)).commit
+        find(user_id, row[:id])
       end
 
       def update(user_id, id, attributes)

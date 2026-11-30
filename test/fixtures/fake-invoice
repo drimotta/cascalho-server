@@ -1,0 +1,10 @@
+#!/bin/sh
+# Stands in for invoice-cli: answers with a "PDF" holding the params it got,
+# or with invoice-cli's JSON error when the params ask for one.
+params=$(cat)
+case "$params" in
+  *'"description":"INVALID"'*)
+    echo '{"error":{"code":"invalid","message":"invalid invoice","problems":[{"field":"items[0].description","message":"is required"}]}}' >&2
+    exit 2 ;;
+esac
+printf '%%PDF-fake\n%s' "$params"

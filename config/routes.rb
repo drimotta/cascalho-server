@@ -16,6 +16,12 @@ module Cascalho
       post "/payers", to: "payers.create"
       get "/payers/:id", to: "payers.show"
       patch "/payers/:id", to: "payers.update"
+
+      post "/invoices", to: "invoices.create"
+      get "/invoices/:id", to: "invoices.show"
+      get "/invoices/:id/pdf", to: "invoices.pdf"
+
+      get "/payments", to: "payments.index"
     end
   end
 end
