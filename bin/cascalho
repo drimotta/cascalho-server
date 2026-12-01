@@ -4,14 +4,18 @@
 
 # Server administration. There is no sign-up: users are created here.
 #
-#   bin/cascalho user create EMAIL   (the password is read from stdin, or
-#                                     asked for on a terminal)
+#   bin/cascalho user create EMAIL           a new user
+#   bin/cascalho user reset-password EMAIL   a new password for a user
+#
+# The password is read from stdin, or asked for twice on a terminal.
 
 require "bundler/setup"
 require "io/console"
 require "hanami/prepare"
 
-USAGE = "usage: bin/cascalho user create EMAIL"
+USAGE = "usage: bin/cascalho user create EMAIL | user reset-password EMAIL"
+
+def too_short = "the password needs #{Cascalho::Operations::Users::Create::MIN_PASSWORD} characters or more"
 
 def password
   return $stdin.gets.to_s.chomp unless $stdin.tty?
@@ -27,10 +31,17 @@ in ["user", "create", email]
   result = Hanami.app["operations.users.create"].call(email:, password:)
   case result
   in Dry::Monads::Success(user) then puts "created #{user.email}"
-  in Dry::Monads::Failure(:password_too_short)
-    abort "the password needs #{Cascalho::Operations::Users::Create::MIN_PASSWORD} characters or more"
+  in Dry::Monads::Failure(:password_too_short) then abort too_short
   in Dry::Monads::Failure(:invalid_email) then abort "#{email} is not an email address"
   in Dry::Monads::Failure(:email_taken) then abort "#{email} already has a user"
+  end
+in ["user", "reset-password", email]
+  Hanami.app.boot
+  result = Hanami.app["operations.users.reset_password"].call(email:, password:)
+  case result
+  in Dry::Monads::Success(user) then puts "new password set for #{user.email}"
+  in Dry::Monads::Failure(:password_too_short) then abort too_short
+  in Dry::Monads::Failure(:no_such_user) then abort "#{email} has no user"
   end
 else
   abort USAGE

@@ -18,6 +18,10 @@ module Cascalho
 
       def find(id) = users.by_pk(id).one
 
+      def change_password(id, password)
+        users.by_pk(id).changeset(:update, password_digest: BCrypt::Password.create(password)).commit
+      end
+
       def by_email(email) = users.where(email: self.class.normalize(email)).one
 
       # The user with this email and password, or nil. The password is

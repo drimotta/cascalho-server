@@ -29,9 +29,22 @@ class UserCreateCLITest < Hanami::Minitest::Test
     assert_match "already", err
   end
 
+  test "resets an existing user's password" do
+    cascalho("user", "create", "adriana@example.com", stdin: "forgotten password\n")
+    out, err, status = cascalho("user", "reset-password", "Adriana@Example.com", stdin: "remembered password\n")
+    assert status.success?, err
+    assert_match "adriana@example.com", out
+    assert Hanami.app["repos.user_repo"].authenticate("adriana@example.com", "remembered password")
+
+    _, err, status = cascalho("user", "reset-password", "nobody@example.com", stdin: "remembered password\n")
+    refute status.success?
+    assert_match "no user", err
+  end
+
   test "shows its usage" do
     _, err, status = cascalho("frobnicate", stdin: "")
     refute status.success?
     assert_match "user create EMAIL", err
+    assert_match "user reset-password EMAIL", err
   end
 end
