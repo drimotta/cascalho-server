@@ -15,6 +15,15 @@ class UsersResetPasswordTest < Hanami::Minitest::Test
     assert_nil users.authenticate("adriana@example.com", "forgotten password")
   end
 
+  test "lets a user locked out by failed sign-ins in again" do
+    attempts = Hanami.app["repos.login_attempt_repo"]
+    Hanami.app["operations.users.create"].(email: "adriana@example.com", password: "forgotten password")
+    Cascalho::Repos::LoginAttemptRepo::LIMIT.times { attempts.record_failure("adriana@example.com") }
+    assert attempts.locked?("adriana@example.com")
+    reset.(email: "adriana@example.com", password: "remembered password")
+    refute attempts.locked?("adriana@example.com")
+  end
+
   test "refuses an unknown user and a short password" do
     assert_equal Failure(:no_such_user), reset.(email: "nobody@example.com", password: "correct horse battery")
     Hanami.app["operations.users.create"].(email: "a@example.com", password: "correct horse battery")

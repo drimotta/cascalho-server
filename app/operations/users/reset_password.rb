@@ -7,10 +7,11 @@ module Cascalho
       # Sets a new password for an existing user, with bin/cascalho on the
       # server (there is no self-service reset).
       class ResetPassword < Cascalho::Operation
-        include Deps["repos.user_repo"]
+        include Deps["repos.user_repo", "repos.login_attempt_repo"]
 
         def call(email:, password:)
           user = step check(user_repo.by_email(email), password.to_s)
+          login_attempt_repo.clear(user.email)
           user_repo.change_password(user.id, password)
         end
 

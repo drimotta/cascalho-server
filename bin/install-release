@@ -70,4 +70,4 @@ bundle exec hanami db migrate || fail "migrations failed; the backup is shared/b
 
 switch "$release"
 # Keeps the last five releases.
-ls -1d "$dir"/releases/* | sort | head -n -5 | while read -r old; do rm -rf "$old"; done
+ls -1d "$dir"/releases/* | sort -r | tail -n +6 | while read -r old; do rm -rf "$old"; done
