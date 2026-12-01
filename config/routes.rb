@@ -33,6 +33,7 @@ module Cascalho
 
       get "/municipal_service_codes", to: "municipal_service_codes.index"
       post "/nfse_imports", to: "nfse_imports.create"
+      post "/municipal_code_lists", to: "municipal_code_lists.update"
 
       get "/payments", to: "payments.index"
       get "/payments/:id", to: "payments.show"

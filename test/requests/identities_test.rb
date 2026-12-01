@@ -78,4 +78,21 @@ class IdentitiesTest < Hanami::Minitest::RequestTest
     get_json "/api/identities"
     assert_empty json["identities"]
   end
+
+  # Anexo I E0166: a ME/EPP (opSimpNac 3) says how it settles its taxes
+  # (regApTribSN); E0163/E0164: no one else does.
+  test "keeps the tax regime: how a ME/EPP settles its taxes, and the special regime" do
+    sign_in
+    post_json "/api/identities", identity_attributes(simples_nacional: "3", simples_settlement: "2", special_regime: "9")
+    assert_equal 201, last_response.status, last_response.body
+    assert_equal %w[3 2 9], json["identity"].values_at("simples_nacional", "simples_settlement", "special_regime")
+
+    post_json "/api/identities", identity_attributes(document: "11.222.333/0001-81", simples_nacional: "3")
+    assert_equal 422, last_response.status
+    assert_equal ["simples_settlement"], json.dig("error", "fields").keys
+
+    post_json "/api/identities", identity_attributes(document: "11.222.333/0001-81", simples_nacional: "1", simples_settlement: "2")
+    assert_equal 201, last_response.status, last_response.body
+    assert_nil json.dig("identity", "simples_settlement"), "only a ME/EPP settles through the Simples"
+  end
 end

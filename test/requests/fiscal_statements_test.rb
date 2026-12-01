@@ -318,17 +318,61 @@ class FiscalStatementsTest < Hanami::Minitest::RequestTest
     get_json "/api/municipal_service_codes?identity_id=#{@identity["id"]}&c_trib_nac=010101"
     assert_equal 200, last_response.status, last_response.body
     assert_equal [
-      {"code" => "001", "description" => "Desenvolvimento de software sob encomenda", "municipality_code" => "3106200"},
-      {"code" => "002", "description" => "Licenciamento & suporte", "municipality_code" => "3106200"}
+      {"code" => "001", "description" => "Desenvolvimento de software sob encomenda", "municipality_code" => "3106200", "rate" => nil},
+      {"code" => "002", "description" => "Licenciamento & suporte", "municipality_code" => "3106200", "rate" => nil}
     ], json["municipal_service_codes"]
 
     get_json "/api/municipal_service_codes?identity_id=#{@identity["id"]}&c_trib_nac=010201"
-    assert_equal [{"code" => "007", "description" => nil, "municipality_code" => "3106200"}], json["municipal_service_codes"]
+    assert_equal [{"code" => "007", "description" => nil, "municipality_code" => "3106200", "rate" => nil}], json["municipal_service_codes"]
   end
 
   test "municipal service codes need the identity and the national code" do
     get_json "/api/municipal_service_codes?identity_id=#{@identity["id"]}"
     assert_equal 422, last_response.status
     assert_equal %w[c_trib_nac], json.dig("error", "fields").keys
+  end
+
+  test "the DPS carries the identity's tax regime, its settlement only for a ME/EPP" do
+    patch_json "/api/identities/#{@identity["id"]}", {simples_nacional: "3", simples_settlement: "1"}
+    assert_equal 200, last_response.status, last_response.body
+    xml = create_statement["xml"]
+    assert_includes xml, "<regTrib><opSimpNac>3</opSimpNac><regApTribSN>1</regApTribSN><regEspTrib>0</regEspTrib></regTrib>"
+    patch_json "/api/identities/#{@identity["id"]}", {simples_nacional: "1"}
+    refute_includes create_statement["xml"], "regApTribSN"
+  end
+
+  test "keeps a municipality's codes found on ADN, and offers them with those used before" do
+    authorize(create_statement(**service("010101", "001")), x_trib_mun: "Desenvolvimento de software")
+    post_json "/api/municipal_code_lists", {municipality: "3106200", c_trib_nac: "010101",
+      agreement: {"aderenteEmissorNacional" => 1},
+      codes: [{code: "001", rate: 5.0, incidence: "SIM"}, {code: "003", rate: 2.0, incidence: "SIM"}]}
+    assert_equal 200, last_response.status, last_response.body
+
+    get_json "/api/municipal_service_codes?identity_id=#{@identity["id"]}&c_trib_nac=010101&municipality=3106200"
+    assert_equal [
+      {"code" => "001", "description" => "Desenvolvimento de software", "municipality_code" => "3106200", "rate" => 5.0},
+      {"code" => "003", "description" => nil, "municipality_code" => "3106200", "rate" => 2.0}
+    ], json["municipal_service_codes"]
+    assert_equal({"aderenteEmissorNacional" => 1}, json.dig("adn", "agreement"))
+    assert_equal false, json.dig("adn", "stale")
+
+    # ADN's list needs no identity.
+    get_json "/api/municipal_service_codes?c_trib_nac=010101&municipality=3106200"
+    assert_equal %w[001 003], json["municipal_service_codes"].map { _1["code"] }
+
+    # Another municipality's list is its own.
+    get_json "/api/municipal_service_codes?identity_id=#{@identity["id"]}&c_trib_nac=010101&municipality=3550308"
+    assert_equal ["001"], json["municipal_service_codes"].map { _1["code"] }
+    assert_nil json["adn"]
+  end
+
+  test "a list from ADN is stale after 30 days, and refused when malformed" do
+    post_json "/api/municipal_code_lists", {municipality: "3106200", c_trib_nac: "010101", codes: []}
+    Cascalho::Brasilia.freeze(Time.now + (31 * 86_400))
+    get_json "/api/municipal_service_codes?identity_id=#{@identity["id"]}&c_trib_nac=010101&municipality=3106200"
+    assert_equal true, json.dig("adn", "stale")
+    post_json "/api/municipal_code_lists", {municipality: "31", c_trib_nac: "010101", codes: [{code: "1"}]}
+    assert_equal 422, last_response.status
+    assert_equal %w[codes municipality], json.dig("error", "fields").keys.sort
   end
 end

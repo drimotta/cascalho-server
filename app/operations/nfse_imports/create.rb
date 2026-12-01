@@ -67,7 +67,8 @@ module Cascalho
           address = emit["enderNac"] || {}
           params = {name: emit["xNome"], document:, municipal_registration: prest["IM"] || emit["IM"],
                     municipality_code: address["cMun"], address: address_lines(address, read[:place]),
-                    simples_nacional: prest.dig("regTrib", "opSimpNac"), special_regime: prest.dig("regTrib", "regEspTrib") || "0"}
+                    simples_nacional: prest.dig("regTrib", "opSimpNac"),
+                    simples_settlement: prest.dig("regTrib", "regApTribSN"), special_regime: prest.dig("regTrib", "regEspTrib") || "0"}
           save_identity.(user_id:, params:).fmap { {id: _1[:id], name: _1[:name], created: true} }
         end
 

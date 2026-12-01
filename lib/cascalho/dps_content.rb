@@ -28,7 +28,8 @@ module Cascalho
 
     def prest(identity)
       {"CNPJ" => identity[:document], "IM" => identity[:municipal_registration],
-       "regTrib" => {"opSimpNac" => identity[:simples_nacional], "regEspTrib" => identity[:special_regime]}}
+       "regTrib" => {"opSimpNac" => identity[:simples_nacional], "regApTribSN" => identity[:simples_settlement],
+                     "regEspTrib" => identity[:special_regime]}.compact}
     end
 
     def deep_merge(base, over)

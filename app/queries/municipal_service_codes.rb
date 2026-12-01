@@ -12,7 +12,29 @@ module Cascalho
     # Nacional has no API that lists the codes a municipality accepts: its
     # parametros_municipais answers for one code at a time.
     class MunicipalServiceCodes
-      include Deps["repos.fiscal_statement_repo"]
+      include Deps["repos.fiscal_statement_repo", "repos.municipal_code_list_repo"]
+
+      # A list from ADN older than this is offered, but marked stale.
+      FRESH_DAYS = 30
+
+      # {codes: [{code, description, municipality_code, rate}], adn:
+      # {fetched_at, agreement, stale} or nil}: the codes used before, and
+      # when `municipality` is given, those ADN gave for it.
+      def find(user_id, identity_id, c_trib_nac, municipality = nil)
+        used = identity_id.to_s.empty? ? [] : list(user_id, identity_id, c_trib_nac)
+        codes = used.to_h { [_1[:code], _1.merge(rate: nil)] }
+        found = municipality && municipal_code_list_repo.find(user_id, municipality, c_trib_nac)
+        return {codes: codes.values, adn: nil} unless found
+
+        found[:codes].each do |c|
+          codes[c["code"]] = (codes[c["code"]] || {code: c["code"], description: nil, municipality_code: municipality})
+            .merge(rate: c["rate"])
+        end
+        fetched_at = found[:fetched_at]
+        {codes: codes.values.sort_by { _1[:code] },
+         adn: {fetched_at: fetched_at.iso8601, agreement: found[:agreement],
+               stale: Brasilia.now.to_time - fetched_at.to_time > FRESH_DAYS * 86_400}}
+      end
 
       def list(user_id, identity_id, c_trib_nac)
         seen = {}

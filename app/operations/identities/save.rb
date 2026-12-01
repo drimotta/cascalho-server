@@ -9,11 +9,14 @@ module Cascalho
         include Deps["repos.identity_repo"]
 
         FIELDS = %i[name address document municipal_registration municipality_code
-          simples_nacional special_regime logo_svg banking].freeze
+          simples_nacional simples_settlement special_regime logo_svg banking].freeze
         BANKING = %w[holder location bank bank_address swift iban routing branch account].freeze
         # opSimpNac: 1 not opting, 2 MEI, 3 ME/EPP. regEspTrib: 0 none to 6.
         SIMPLES_NACIONAL = %w[1 2 3].freeze
-        SPECIAL_REGIMES = %w[0 1 2 3 4 5 6].freeze
+        # regApTribSN, for a ME/EPP (opSimpNac 3): 1 all through the Simples,
+        # 2 the federal taxes through it and the ISSQN not, 3 neither.
+        SIMPLES_SETTLEMENTS = %w[1 2 3].freeze
+        SPECIAL_REGIMES = %w[0 1 2 3 4 5 6 9].freeze
 
         def call(user_id:, params:, id: nil)
           current = id && step(existing(user_id, id))
@@ -36,7 +39,7 @@ module Cascalho
             banking = given[:banking].to_h.transform_keys(&:to_s)
             given[:banking] = BANKING.to_h { [_1, banking[_1].to_s.strip] }.reject { |_, v| v.empty? }
           end
-          %i[name municipal_registration municipality_code simples_nacional special_regime].each do |f|
+          %i[name municipal_registration municipality_code simples_nacional simples_settlement special_regime].each do |f|
             given[f] = given[f].to_s.strip if given.key?(f)
           end
           given
@@ -57,10 +60,20 @@ module Cascalho
           errors.add(:municipality_code, :invalid_municipality) unless merged[:municipality_code].to_s.match?(/\A\d{7}\z/)
           errors.add(:simples_nacional, :invalid_option) unless SIMPLES_NACIONAL.include?(merged[:simples_nacional])
           errors.add(:special_regime, :invalid_option) unless SPECIAL_REGIMES.include?(merged[:special_regime])
+          # Anexo I E0166: a ME/EPP must say how it settles; no one else may.
+          if merged[:simples_nacional] == "3"
+            errors.add(:simples_settlement, :invalid_option) unless SIMPLES_SETTLEMENTS.include?(merged[:simples_settlement])
+          else
+            merged[:simples_settlement] = nil
+          end
           return Failure([:invalid, errors.to_h]) unless errors.empty?
 
           given[:document_kind] = "cnpj" if given.key?(:document)
-          Success(current ? given : merged.merge(document_kind: "cnpj"))
+          return Success(merged.merge(document_kind: "cnpj")) unless current
+
+          # The settlement goes with the regime that has it.
+          given[:simples_settlement] = merged[:simples_settlement] if given.key?(:simples_nacional) || given.key?(:simples_settlement)
+          Success(given)
         end
 
         def sanitize(logo, errors)
