@@ -19,6 +19,8 @@ en-US:
       invalid_cpf: "This CPF is not valid."
       invalid_cep: "A CEP has 8 digits."
       invalid_country: "Use the 2-letter country code (ISO 3166)."
+      not_nfse: "This is not an NFS-e or DPS XML of the national layout."
+      too_large: "The file is too large (1 MB at most)."
       not_found: "Not found."
       invalid_date: "Use a valid date."
       not_negative: "Cannot be negative."
