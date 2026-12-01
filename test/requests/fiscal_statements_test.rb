@@ -40,11 +40,11 @@ class FiscalStatementsTest < Hanami::Minitest::RequestTest
   end
 
   # What the RFB gives back for a DPS: the NFS-e wrapping it.
-  def nfse_for(statement, number: 12)
+  def nfse_for(statement, number: 12, extra: "")
     key = "3106200212345678000195000000000001226110000000017"
     dps = statement["xml"].sub(/\A<\?xml[^>]*\?>/, "")
     xml = %(<?xml version="1.0" encoding="utf-8"?><NFSe versao="1.01" xmlns="http://www.sped.fazenda.gov.br/nfse">) +
-      %(<infNFSe Id="NFS#{key}"><nNFSe>#{number}</nNFSe><cStat>100</cStat>#{dps}</infNFSe></NFSe>)
+      %(<infNFSe Id="NFS#{key}"><nNFSe>#{number}</nNFSe>#{extra}<cStat>100</cStat>#{dps}</infNFSe></NFSe>)
     [key, xml]
   end
 
@@ -289,5 +289,46 @@ class FiscalStatementsTest < Hanami::Minitest::RequestTest
     assert_equal 404, last_response.status
     record(statement, status: "sent")
     assert_equal 404, last_response.status
+  end
+
+  # cServ of the fixture with another cTribNac and cTribMun.
+  def service(c_trib_nac, c_trib_mun)
+    serv = dps_content["serv"]
+    serv["cServ"] = serv["cServ"].merge("cTribNac" => c_trib_nac, "cTribMun" => c_trib_mun)
+    {content: dps_content.merge("serv" => serv)}
+  end
+
+  def authorize(statement, x_trib_mun: nil, loc_incid: "3106200")
+    extra = "<cLocIncid>#{loc_incid}</cLocIncid>" + (x_trib_mun ? "<xTribMun>#{x_trib_mun}</xTribMun>" : "")
+    key, xml = nfse_for(statement, extra:)
+    record(statement, status: "authorized", chave_acesso: key, nfse_xml: xml)
+    assert_equal 200, last_response.status, last_response.body
+  end
+
+  test "remembers the municipal service codes an identity's NFS-e took, newest first, named by the municipality" do
+    authorize(create_statement(**service("010101", "001")), x_trib_mun: "Desenvolvimento de software")
+    authorize(create_statement(**service("010101", "002")), x_trib_mun: "Licenciamento &amp; suporte")
+    authorize(create_statement(**service("010101", "001")), x_trib_mun: "Desenvolvimento de software sob encomenda")
+    authorize(create_statement(**service("010201", "007")))
+    record(create_statement(**service("010101", "009")), status: "rejected", messages: ["E0314"])
+    create_statement(**service("010101", "008"))
+    post_json "/api/identities", identity_attributes(name: "Outra", document: "11.222.333/0001-81")
+    authorize(create_statement(identity_id: json.dig("identity", "id"), **service("010101", "005")))
+
+    get_json "/api/municipal_service_codes?identity_id=#{@identity["id"]}&c_trib_nac=010101"
+    assert_equal 200, last_response.status, last_response.body
+    assert_equal [
+      {"code" => "001", "description" => "Desenvolvimento de software sob encomenda", "municipality_code" => "3106200"},
+      {"code" => "002", "description" => "Licenciamento & suporte", "municipality_code" => "3106200"}
+    ], json["municipal_service_codes"]
+
+    get_json "/api/municipal_service_codes?identity_id=#{@identity["id"]}&c_trib_nac=010201"
+    assert_equal [{"code" => "007", "description" => nil, "municipality_code" => "3106200"}], json["municipal_service_codes"]
+  end
+
+  test "municipal service codes need the identity and the national code" do
+    get_json "/api/municipal_service_codes?identity_id=#{@identity["id"]}"
+    assert_equal 422, last_response.status
+    assert_equal %w[c_trib_nac], json.dig("error", "fields").keys
   end
 end

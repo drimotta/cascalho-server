@@ -22,6 +22,12 @@ module Cascalho
         row && decode(row)
       end
 
+      # The NFS-e of an identity's authorized statements, newest first.
+      def authorized_nfse(user_id, identity_id)
+        fiscal_statements.where(user_id:, identity_id: identity_id.to_i, status: "authorized")
+          .order(Sequel.desc(:id)).select(:nfse_xml).to_a.map(&:nfse_xml).compact
+      end
+
       def document(user_id, id, column)
         fiscal_statements.where(user_id:, id: id.to_i).select(column).one&.public_send(column)
       end

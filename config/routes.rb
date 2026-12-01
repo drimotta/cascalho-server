@@ -31,6 +31,8 @@ module Cascalho
       get "/fiscal_statements/:id/danfse", to: "fiscal_statements.danfse"
       get "/fiscal_statements/:id/nfse", to: "fiscal_statements.nfse"
 
+      get "/municipal_service_codes", to: "municipal_service_codes.index"
+
       get "/payments", to: "payments.index"
       get "/payments/:id", to: "payments.show"
       post "/payments/:id/combine", to: "payments.combine"
