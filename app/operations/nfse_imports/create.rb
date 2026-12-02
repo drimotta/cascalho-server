@@ -4,12 +4,14 @@
 module Cascalho
   module Operations
     module NfseImports
-      # Reads an earlier NFS-e for a new one: the DPS fields that carry over,
+      # Reads an earlier NFS-e for a new one: the DPS fields that carry over
+      # (moved to where this environment's layout keeps them: an NFS-e from
+      # production read in produção restrita, say),
       # its amount and competence, and the identity (prest) and payer (toma)
       # it names, taken from the user's or created when there are none.
       # Records already there are never changed.
       class Create < Cascalho::Operation
-        include Deps["repos.identity_repo", "repos.payer_repo", "repos.fiscal_statement_repo",
+        include Deps["nfse", "settings", "repos.identity_repo", "repos.payer_repo", "repos.fiscal_statement_repo",
           save_identity: "operations.identities.save", save_payer: "operations.payers.save"]
 
         MAX_BYTES = 1_048_576
@@ -28,7 +30,7 @@ module Cascalho
             t.rollback! if result.failure?
           end
           made = step(result)
-          made.merge(content: content(dps), amount: dps.dig("valores", "vServPrest", "vServ"),
+          made.merge(content: DpsLayout.fit(content(dps), nfse.dps_schema(settings.nfse_environment)["infDPS"]), amount: dps.dig("valores", "vServPrest", "vServ"),
             competence: dps["dCompet"], nfse_number: read[:nfse_number])
         end
 

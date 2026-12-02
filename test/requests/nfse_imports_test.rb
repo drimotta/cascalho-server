@@ -30,15 +30,19 @@ class NfseImportsTest < Hanami::Minitest::RequestTest
         "locPrest" => {"cLocPrestacao" => "3106200"},
         "cServ" => {"cTribNac" => "010101", "cTribMun" => "001",
                     "xDescServ" => "Desenvolvimento de software & consultoria", "cNBS" => "115011000"},
-        "comExt" => {"mdPrestacao" => "4", "vincPrest" => "0", "tpMoeda" => "840", "vServMoeda" => "250.00",
+        # (No vServMoeda: produção restrita's layout has none.)
+        "comExt" => {"mdPrestacao" => "4", "vincPrest" => "0", "tpMoeda" => "840",
                      "mecAFComexP" => "01", "mecAFComexT" => "01", "movTempBens" => "1", "mdic" => "1"}
       },
       "valores" => {"trib" => {
         "tribMun" => {"tribISSQN" => "3", "cPaisResult" => "US", "tpRetISSQN" => "1"},
         "totTrib" => {"vTotTrib" => {"vTotTribFed" => "0.00", "vTotTribEst" => "0.00", "vTotTribMun" => "0.00"}}
       }},
-      "IBSCBS" => {"finNFSe" => "0", "indFinal" => "0", "cIndOp" => "100502", "indDest" => "0",
-                   "valores" => {"trib" => {"gIBSCBS" => {"CST" => "000", "cClassTrib" => "000001"}}}}
+      # The fixture is production's layout; the tests run in produção
+      # restrita's, which keeps these elsewhere.
+      "finNFSe" => "0", "indDest" => "0",
+      "IBSCBS" => {"indFinal" => "0", "cIndOp" => "100502",
+                   "valores" => {"trib" => {"CST" => "000", "cClassTrib" => "000001"}}}
     }, json["content"])
   end
 
