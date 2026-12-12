@@ -37,7 +37,7 @@ module Cascalho
         statements = fiscal_statement_repo.all(user_id, order: :id).to_h { [_1[:id], _1] }
         invoice_fields = %i[id number currency total_cents issued_on due_on]
         invoice_fields += %i[language items notes] if details
-        statement_fields = %i[id dps_id status competence amount nfse_number chave_acesso]
+        statement_fields = %i[id dps_id status competence amount nfse_number chave_acesso danfse]
         statement_fields += %i[serie n_dps description messages environment] if details
         payments.map do |payment|
           invoice = invoices[payment[:invoice_id]]

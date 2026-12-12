@@ -48,7 +48,9 @@ with every problem by field: `{"error": {"code": "invalid", "fields":
   `rejected` (`messages`) or `unknown` (`signed_xml`). While one DPS of an
   identity is sent or unknown, a new one is refused (409, `outcome_pending`)
   until it is looked up and settled.
-- `GET /fiscal_statements`, `/fiscal_statements/:id`, `.../danfse`, `.../nfse`
+- `GET /fiscal_statements`, `/fiscal_statements/:id`, `.../danfse`, `.../nfse`.
+  A statement's `danfse` says whether its PDF is stored: the agent fetches
+  it from ADN after the NFS-e, and that fetch can fail.
 - `GET /payments?month=2026-11&identity_id=&payer_id=&status=` (`complete`,
   `missing_invoice`, `missing_nfse`), `GET /payments/:id`, and
   `POST /payments/:id/combine` with `payment_id`, the missing half

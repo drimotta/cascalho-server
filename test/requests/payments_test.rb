@@ -113,6 +113,7 @@ class PaymentsTest < Hanami::Minitest::RequestTest
     assert_equal "complete", payment["status"]
     assert_equal "Consulting", payment.dig("invoice", "items", 0, "description")
     assert_equal linked["dps_id"], payment.dig("fiscal_statement", "dps_id")
+    assert_equal false, payment.dig("fiscal_statement", "danfse"), "the page links a DANFSe only when stored"
     assert_equal "Example Corp", payment.dig("payer", "name")
     get_json "/api/payments/999999"
     assert_equal 404, last_response.status

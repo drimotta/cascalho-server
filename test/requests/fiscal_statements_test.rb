@@ -187,6 +187,25 @@ class FiscalStatementsTest < Hanami::Minitest::RequestTest
     assert_equal nfse, last_response.body
   end
 
+  test "a statement says whether its DANFSe is stored" do
+    statement = create_statement
+    refute json.dig("fiscal_statement", "danfse")
+    key, nfse = nfse_for(statement)
+    record(statement, status: "authorized", chave_acesso: key, nfse_xml: nfse)
+    assert_equal false, json.dig("fiscal_statement", "danfse"), "the agent could not fetch it"
+
+    other = create_statement
+    key, nfse = nfse_for(other)
+    record(other, status: "authorized", chave_acesso: key, nfse_xml: nfse, danfse_pdf_b64: ["%PDF-1.4"].pack("m0"))
+    assert_equal true, json.dig("fiscal_statement", "danfse")
+
+    get_json "/api/fiscal_statements/#{statement["id"]}"
+    assert_equal false, json.dig("fiscal_statement", "danfse")
+    get_json "/api/fiscal_statements"
+    assert_equal({statement["id"] => false, other["id"] => true},
+      json["fiscal_statements"].to_h { [_1["id"], _1["danfse"]] })
+  end
+
   test "an NFS-e must be the one for this DPS" do
     statement = create_statement
     other = create_statement
