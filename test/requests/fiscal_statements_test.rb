@@ -206,6 +206,33 @@ class FiscalStatementsTest < Hanami::Minitest::RequestTest
       json["fiscal_statements"].to_h { [_1["id"], _1["danfse"]] })
   end
 
+  test "a DANFSe the agent could not fetch is attached later" do
+    statement = create_statement
+    put_json "/api/fiscal_statements/#{statement["id"]}/danfse", {danfse_pdf_b64: ["%PDF-1.4"].pack("m0")}
+    assert_equal 409, last_response.status, "only an authorized statement has a DANFSe"
+    assert_equal "not_authorized", json.dig("error", "code")
+
+    key, nfse = nfse_for(statement)
+    record(statement, status: "authorized", chave_acesso: key, nfse_xml: nfse)
+    put_json "/api/fiscal_statements/#{statement["id"]}/danfse", {danfse_pdf_b64: ["<html>"].pack("m0")}
+    assert_equal 422, last_response.status
+    assert_equal "invalid_option", json.dig("error", "fields", "danfse_pdf_b64", 0, "code")
+    put_json "/api/fiscal_statements/#{statement["id"]}/danfse", {}
+    assert_equal "required", json.dig("error", "fields", "danfse_pdf_b64", 0, "code")
+
+    danfse = "%PDF-1.4 later"
+    put_json "/api/fiscal_statements/#{statement["id"]}/danfse", {danfse_pdf_b64: [danfse].pack("m0")}
+    assert_equal 200, last_response.status, last_response.body
+    assert_equal true, json.dig("fiscal_statement", "danfse")
+    assert_equal "authorized", json.dig("fiscal_statement", "status")
+    get "/api/fiscal_statements/#{statement["id"]}/danfse"
+    assert_equal "application/pdf", last_response.media_type
+    assert_equal danfse, last_response.body
+
+    put_json "/api/fiscal_statements/999999/danfse", {danfse_pdf_b64: [danfse].pack("m0")}
+    assert_equal 404, last_response.status
+  end
+
   test "an NFS-e must be the one for this DPS" do
     statement = create_statement
     other = create_statement

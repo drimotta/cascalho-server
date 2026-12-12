@@ -51,6 +51,9 @@ with every problem by field: `{"error": {"code": "invalid", "fields":
 - `GET /fiscal_statements`, `/fiscal_statements/:id`, `.../danfse`, `.../nfse`.
   A statement's `danfse` says whether its PDF is stored: the agent fetches
   it from ADN after the NFS-e, and that fetch can fail.
+- `PUT /fiscal_statements/:id/danfse` with `danfse_pdf_b64` stores a DANFSe
+  fetched later; only an authorized statement takes one (409,
+  `not_authorized`).
 - `GET /payments?month=2026-11&identity_id=&payer_id=&status=` (`complete`,
   `missing_invoice`, `missing_nfse`), `GET /payments/:id`, and
   `POST /payments/:id/combine` with `payment_id`, the missing half

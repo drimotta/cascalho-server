@@ -29,6 +29,7 @@ module Cascalho
       delete "/fiscal_statements/:id", to: "fiscal_statements.destroy"
       post "/fiscal_statements/:id/outcome", to: "fiscal_statements.outcome"
       get "/fiscal_statements/:id/danfse", to: "fiscal_statements.danfse"
+      put "/fiscal_statements/:id/danfse", to: "fiscal_statements.attach_danfse"
       get "/fiscal_statements/:id/nfse", to: "fiscal_statements.nfse"
 
       get "/municipal_service_codes", to: "municipal_service_codes.index"
