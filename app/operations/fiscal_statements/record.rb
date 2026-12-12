@@ -69,19 +69,8 @@ module Cascalho
           errors.add(:chave_acesso, :other_key) unless p[:chave_acesso].to_s.empty? || inf.attributes["Id"] == "NFS#{p[:chave_acesso]}"
           number = REXML::XPath.first(inf, "*[local-name()='nNFSe']")&.text
           attributes = {chave_acesso: p[:chave_acesso], nfse_xml: p[:nfse_xml], nfse_number: number&.to_i}
-          attributes[:danfse_pdf] = danfse(p[:danfse_pdf_b64], errors) if p[:danfse_pdf_b64]
+          attributes[:danfse_pdf] = DanfsePdf.decode(p[:danfse_pdf_b64], errors) if p[:danfse_pdf_b64]
           attributes
-        end
-
-        def danfse(b64, errors)
-          pdf = b64.to_s.unpack1("m0")
-          return Sequel.blob(pdf) if pdf.start_with?("%PDF-")
-
-          errors.add(:danfse_pdf_b64, :invalid_option)
-          nil
-        rescue ArgumentError
-          errors.add(:danfse_pdf_b64, :invalid_option)
-          nil
         end
 
         def dps_ids(xml)
