@@ -208,6 +208,9 @@ class FiscalStatementsTest < Hanami::Minitest::RequestTest
 
   test "a DANFSe the agent could not fetch is attached later" do
     statement = create_statement
+    get_json "/api/fiscal_statements/#{statement["id"]}/danfse"
+    assert_equal 404, last_response.status
+    assert_equal "no_danfse", json.dig("error", "code"), "the statement exists, its PDF does not"
     put_json "/api/fiscal_statements/#{statement["id"]}/danfse", {danfse_pdf_b64: ["%PDF-1.4"].pack("m0")}
     assert_equal 409, last_response.status, "only an authorized statement has a DANFSe"
     assert_equal "not_authorized", json.dig("error", "code")

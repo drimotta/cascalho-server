@@ -11,6 +11,7 @@ pt-BR:
     already_settled: "Esta NFS-e já foi concluída."
     not_discardable: "Esta NFS-e já foi entregue ao agente e não pode ser descartada."
     not_authorized: "Esta NFS-e não está autorizada, então não tem DANFSe."
+    no_danfse: "Ainda não há DANFSe guardado para esta NFS-e. Busque-o de novo pelo agente."
     fields:
       required: "Obrigatório."
       invalid_cnpj: "Este CNPJ não é válido."

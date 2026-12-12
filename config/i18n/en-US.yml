@@ -11,6 +11,7 @@ en-US:
     already_settled: "This NFS-e is already settled."
     not_discardable: "This NFS-e was already handed to the agent and cannot be discarded."
     not_authorized: "This NFS-e is not authorized, so it has no DANFSe."
+    no_danfse: "No DANFSe is stored for this NFS-e yet. Fetch it again through the agent."
     fields:
       required: "Required."
       invalid_cnpj: "This CNPJ is not valid."
